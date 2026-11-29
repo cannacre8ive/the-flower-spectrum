@@ -22,6 +22,10 @@ The Spectrum ID code is a literal encoding of the fingerprint: ten digits in fix
 
 Not ported from the classifier: OCR for scanned PDFs (pasting the table is the fallback), fetching a report from a public link, the multi-strain CSV dataset, and the React component export.
 
+## Addresses and search listing
+
+Every section has a real address: `/`, `/spectrum-id`, `/spectrum` (and `/spectrum/compose`), `/terpenes`, `/studio`, `/buyers`. `src/routes.js` holds each page's address, search title and description. `npm run build` writes one HTML file per address with its own title, description, canonical link and visible panel (`pages.mjs`), and generates `sitemap.xml`. Older `#links` such as `/#studio` still open the right section and are rewritten to the new address.
+
 ## The experience
 
 Four connected tabs replace the long scrolling showcase: Spectrum explorer, Terpene library, Social studio, and Buyer sheets. One panel is visible at a time, with restrained transitions, keyboard navigation, shareable URLs, and browser history. Each tool preserves its state when switching tabs. Social and buyer selections synchronize in both directions. The explorer includes profile browsing and fingerprint composition as two modes.

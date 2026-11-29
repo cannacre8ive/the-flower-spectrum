@@ -37,7 +37,7 @@ function renderLanding(){
   ['Label art','Jar labels, round seals and shelf strips at print size.',labelSVG('jar',kmFlower,{farm:'Ideal Cannabis'})],
   ['Social graphics','Feed, story and portrait posts at full resolution.',socialSVG('highlight',km)],
   ['Short clip and captions','A vertical animation of your fingerprint, with words to post beside it.',socialSVG('fingerprint',km)]
- ].map(([title,copy,art],i)=>`<a class="kit-tile" href="#id"><div class="kit-tile-art" data-tile="${i}">${art}</div><h3>${title}</h3><p>${copy}</p></a>`).join('');
+ ].map(([title,copy,art],i)=>`<a class="kit-tile" href="/spectrum-id"><div class="kit-tile-art" data-tile="${i}">${art}</div><h3>${title}</h3><p>${copy}</p></a>`).join('');
 }
 renderLanding();
 
