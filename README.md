@@ -107,3 +107,11 @@ The new showcase is isolated from prior Flower Spectrum repositories and deploym
 ## Credits and rights
 
 Concept and design: Spencer Gray. Original images and artwork supplied by the project owner; original asset files are unchanged. Newsreader and DM Sans are distributed under their included SIL Open Font Licenses. No blanket license is granted for the project artwork.
+
+## Strain kits and printed labels
+
+- `src/strains.js` holds the five showcase flowers (`/strains`, and the landing page): terpene values transcribed from the lab reports, photo paths and crops. Reports themselves are never committed; they carry grower contact and license details.
+- `public/assets/strains/posts/` holds the five posts per strain, exported from `kitArt()` in `src/strains.js`. Re-export them if the social designs, values or photos change.
+- `src/print-labels.js` draws the QP (10.5 × 4.5 in) and 1 oz (7 × 3 in) wrap labels as four plates: ink, foil, spot gloss and emboss. `/labels` shows them live.
+- `public/assets/labels/` holds path-traced renderings made from those plates. They are renderings, not photographs of printed samples, and the page says so.
+- Get each grower's approval before publishing their strain.

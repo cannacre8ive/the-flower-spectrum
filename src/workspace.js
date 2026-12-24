@@ -1,6 +1,6 @@
 import {PAGES,COMPOSE,pageOf,pathOf,routeOfPath} from './routes.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const routes=['id','spectrum','terpenes','studio','buyers'];
+const routes=['id','strains','labels','spectrum','terpenes','studio','buyers'];
 const aliases={profiles:'spectrum',playground:'spectrum/compose',wholesale:'buyers',try:'id','spectrum-id':'id'};
 const aboutRoutes=['story','system','gallery'];
 let active='',lastSpectrum='spectrum';

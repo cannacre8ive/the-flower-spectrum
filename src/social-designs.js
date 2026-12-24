@@ -29,14 +29,47 @@ function text(x,y,value,size=30,color='#eee9dd',font='DM Sans,Arial,sans-serif',
 function lines(x,y,value,size=30,width=48,color='#c1bdaf',line=1.35){const words=value.split(/\s+/),rows=[''];for(const word of words){let n=rows.length-1;if((rows[n]+' '+word).trim().length>width&&rows[n])rows.push(word);else rows[n]+=(rows[n]?' ':'')+word;}return rows.map((r,i)=>text(x,y+i*size*line,r,size,color)).join('');}
 function fp(c,x,y,size){return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 500 500">${fingerprint(c,{dark:true}).replace(/<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`;}
 function band(c,x,y,w,h){let offset=x;return bandSegments(c).map(p=>{const width=w*p.frac,s=`<rect x="${offset}" y="${y}" width="${width}" height="${h}" fill="${p.color}"/>`;offset+=width;return s;}).join('');}
-export function socialSVG(format,strain,{farm='Ideal Cannabis',handle='@idealcannabis',other,profileCopy,footer='Historical sample · 2023 · Portfolio demonstration',stat,dropKicker='Drop announcement / example',photo}={}){
+const fit=(value,size,max,per=.47)=>Math.min(size,Math.floor(max/(Math.max(value.length,1)*per)));
+// With a flower photo, the strain highlight and the drop story are led by the photograph.
+function photoHighlight(strain,c,o){
+ const lead=c.ranked[0];
+ return `<image href="${esc(o.photo)}" x="0" y="0" width="1080" height="640" preserveAspectRatio="${o.photoAlign} slice"/><defs><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e0c" stop-opacity=".7"/><stop offset=".3" stop-color="#0e0e0c" stop-opacity=".05"/><stop offset="1" stop-color="#0e0e0c" stop-opacity=".2"/></linearGradient></defs><rect width="1080" height="640" fill="url(#hl)"/>`
+  +brandSVG(68,58,.86)+text(1012,80,o.farm,19,'#eee9dd',undefined,'text-anchor="end"')
+  +band(c,0,640,1080,26)+`<circle cx="862" cy="664" r="172" fill="#151713"/>`+fp(c,694,496,336)
+  +text(68,768,strain.name,fit(strain.name,86,590),'#eee9dd',SERIF)+text(70,816,blendName(c)+' / '+c.confidence,25,lead.color)
+  +strain.panel.slice(0,3).map((t,i)=>text(68,882+i*38,t[0],23,'#c1bdaf')+text(400,882+i*38,t[1].toFixed(2)+'%',23)).join('')
+  +text(1012,926,o.stat.value,64,'#eee9dd',SERIF,'text-anchor="end"')+text(1012,960,o.stat.label,18,'#a4ab97',undefined,'text-anchor="end"');
+}
+function photoDrop(strain,c,o){
+ const lead=c.ranked[0];
+ return `<image href="${esc(o.photo)}" width="1080" height="1920" preserveAspectRatio="${o.photoAlign} slice"/><defs><linearGradient id="dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e0c" stop-opacity=".88"/><stop offset=".2" stop-color="#0e0e0c" stop-opacity=".66"/><stop offset=".4" stop-color="#0e0e0c" stop-opacity=".02"/><stop offset=".6" stop-color="#0e0e0c" stop-opacity=".1"/><stop offset=".8" stop-color="#0e0e0c" stop-opacity=".9"/><stop offset="1" stop-color="#0e0e0c" stop-opacity=".98"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#dr)"/>`
+  +brandSVG(68,58,.86)+text(1012,80,o.farm,19,'#eee9dd',undefined,'text-anchor="end"')
+  +text(68,232,o.dropKicker,28,'#eee9dd')+text(68,352,strain.name,fit(strain.name,118,944),'#eee9dd',SERIF)
+  +`<circle cx="842" cy="1370" r="186" fill="#151713" opacity=".88"/>`+fp(c,662,1190,360)+text(68,1466,o.stat.value,104,'#eee9dd',SERIF)+text(72,1512,o.stat.label,24,'#c1bdaf')
+  +band(c,68,1576,944,64)+text(68,1700,blendName(c)+' / '+c.confidence,32,lead.color)
+  +lines(68,1752,strain.aroma,29,62,'#dedaca',1.35);
+}
+function photoSpotlight(strain,c,o){
+ const lead=c.ranked[0],copy=o.profileCopy||{notes:'',drivers:''},[name,pair='']=lead.label.split(' / ');
+ return `<defs><linearGradient id="sp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#151713"/><stop offset=".45" stop-color="#151713" stop-opacity=".35"/><stop offset="1" stop-color="#151713" stop-opacity=".05"/></linearGradient><linearGradient id="spt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e0c" stop-opacity=".7"/><stop offset=".2" stop-color="#0e0e0c" stop-opacity="0"/><stop offset=".8" stop-color="#0e0e0c" stop-opacity="0"/><stop offset="1" stop-color="#0e0e0c" stop-opacity=".9"/></linearGradient></defs><image href="${esc(o.photo)}" x="520" y="0" width="560" height="1080" preserveAspectRatio="${o.photoAlign} slice"/><rect x="519" width="561" height="1080" fill="url(#spt)"/><rect x="519" width="561" height="1080" fill="url(#sp)"/>`
+  +brandSVG(68,58,.86)+text(1012,80,o.farm,19,'#eee9dd',undefined,'text-anchor="end"')
+  +text(68,232,'What '+strain.name+' smells like',23,'#c1bdaf')+`<rect x="68" y="262" width="430" height="13" fill="${lead.color}"/>`
+  +text(64,412,name,132,'#eee9dd',SERIF)+text(70,468,pair,35,lead.color)
+  +copy.notes.replace(/\.$/,'').split('. ').map((n,i)=>text(68,574+i*54,n,38,'#dedaca')).join('')
+  +text(68,802,'Leading terpenes in this batch',19,'#a4ab97')+strain.panel.slice(0,3).map((t,i)=>text(68,842+i*36,t[0],24,'#dedaca')+text(330,842+i*36,t[1].toFixed(2)+'%',24)).join('');
+}
+const SERIF='Newsreader,Georgia,serif';
+export function socialSVG(format,strain,{farm='Ideal Cannabis',handle='@idealcannabis',other,profileCopy,footer='Historical sample · 2023 · Portfolio demonstration',stat,dropKicker='Drop announcement / example',photo,photoLed=false,photoAlign='xMidYMid'}={}){
  const f=[...FORMATS,PHOTO_FORMAT,PROFILE_FORMAT].find(f=>f.id===format)||FORMATS[0],w=f.size[0],h=f.size[1],c=classify(strain.values),lead=c.ranked[0],blend=blendName(c),serif='Newsreader,Georgia,serif';
  // The headline figure defaults to the historical THC value; uploaded flowers pass their own.
  stat=stat||{value:strain.thc+'%',label:'THC · historical panel',line:strain.thc+'% THC'};
  let a=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(f.title+' for '+strain.name)}"><title>${esc(f.title+' — '+strain.name)}</title><rect width="${w}" height="${h}" fill="#151713"/><defs><pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#6c735a" opacity=".3"/></pattern></defs><rect width="${w}" height="${h}" fill="url(#dots)"/>`;
  a+=brandSVG(68,58,.86)+text(1012,80,farm,19,'#b4b7a6',undefined,'text-anchor="end"');
- if(format==='highlight'){
-  a+=text(68,180,'Strain highlight',21,lead.color)+text(68,285,strain.name,90,'#eee9dd',serif)+text(72,337,blend+' / '+c.confidence,25,lead.color);
+ if(photoLed&&photo&&['highlight','drop','spotlight'].includes(format)){
+  const head=a.slice(0,a.indexOf('<g transform='));
+  a=head+({highlight:photoHighlight,drop:photoDrop,spotlight:photoSpotlight}[format])(strain,c,{profileCopy,photo,photoAlign,farm,stat,dropKicker});
+ }else if(format==='highlight'){
+  a+=text(68,180,'Strain highlight',21,lead.color)+text(68,285,strain.name,fit(strain.name,90,944),'#eee9dd',serif)+text(72,337,blend+' / '+c.confidence,25,lead.color);
   a+=band(c,68,408,605,60)+fp(c,720,350,285);
   a+=lines(68,574,strain.aroma,34,42,'#dedaca',1.28);
   a+='<path d="M68 807H1012" stroke="#414837"/>';
@@ -44,14 +77,14 @@ export function socialSVG(format,strain,{farm='Ideal Cannabis',handle='@idealcan
   strain.panel.slice(0,3).forEach((t,i)=>{a+=text(68,891+i*33,`${t[0]}   ${t[1].toFixed(2)}%`,23);});
   a+=text(1012,910,stat.value,64,'#eee9dd',serif,'text-anchor="end"')+text(1012,944,stat.label,18,'#a4ab97',undefined,'text-anchor="end"');
  }else if(format==='drop'){
-  a+=text(68,211,dropKicker,24,lead.color)+text(68,389,strain.name,97,'#eee9dd',serif)+text(72,447,blend,30,lead.color);
+  a+=text(68,211,dropKicker,24,lead.color)+text(68,389,strain.name,fit(strain.name,97,944),'#eee9dd',serif)+text(72,447,blend,30,lead.color);
   a+=lines(72,551,strain.aroma,40,36,'#dedaca',1.4)+fp(c,200,785,680)+band(c,68,1550,944,85);
   a+=text(68,1720,stat.line,58,'#eee9dd',serif)+text(68,1775,'A signature worth getting to know.',30,'#c1bdaf');
  }else if(format==='photo'){
   // Rebuilt from the top: the photograph sits under the brand line, so the shared header is redrawn over a scrim.
-  a=a.slice(0,a.indexOf('<rect width="'+w+'" height="'+h+'" fill="url(#dots)"/>'))+`<defs><linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e0c" stop-opacity=".72"/><stop offset=".2" stop-color="#0e0e0c" stop-opacity=".08"/><stop offset=".5" stop-color="#0e0e0c" stop-opacity=".12"/><stop offset=".78" stop-color="#0e0e0c" stop-opacity=".9"/><stop offset="1" stop-color="#0e0e0c" stop-opacity=".97"/></linearGradient></defs>`+(photo?`<image href="${esc(photo)}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`:'')+`<rect width="${w}" height="${h}" fill="url(#scrim)"/>`+brandSVG(68,58,.86)+text(1012,80,farm,19,'#dedaca',undefined,'text-anchor="end"');
+  a=a.slice(0,a.indexOf('<rect width="'+w+'" height="'+h+'" fill="url(#dots)"/>'))+`<defs><linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e0c" stop-opacity=".72"/><stop offset=".2" stop-color="#0e0e0c" stop-opacity=".08"/><stop offset=".5" stop-color="#0e0e0c" stop-opacity=".12"/><stop offset=".78" stop-color="#0e0e0c" stop-opacity=".9"/><stop offset="1" stop-color="#0e0e0c" stop-opacity=".97"/></linearGradient></defs>`+(photo?`<image href="${esc(photo)}" width="${w}" height="${h}" preserveAspectRatio="${photoAlign} slice"/>`:'')+`<rect width="${w}" height="${h}" fill="url(#scrim)"/>`+brandSVG(68,58,.86)+text(1012,80,farm,19,'#dedaca',undefined,'text-anchor="end"');
   a+=`<circle cx="872" cy="968" r="150" fill="#151713" opacity=".86"/>`+fp(c,732,828,280);
-  a+=text(68,1010,strain.name,strain.name.length>16?72:92,'#eee9dd',serif)+text(72,1064,blend+' / '+c.confidence,27,lead.color)+band(c,68,1120,944,44);
+  a+=text(68,1010,strain.name,fit(strain.name,92,630),'#eee9dd',serif)+text(72,1064,blend+' / '+c.confidence,27,lead.color)+band(c,68,1120,944,44);
   strain.panel.slice(0,3).forEach((t,i)=>{a+=text(68+i*320,1218,t[0],20,'#c1bdaf')+text(68+i*320,1252,t[1].toFixed(2)+'%',28);});
 }else if(format==='profile'){
   const copy=profileCopy||{name:lead.label.split(' / ')[0],pair:lead.label.split(' / ')[1]||'',notes:''},name0=lead.label.split(' / ')[0];
