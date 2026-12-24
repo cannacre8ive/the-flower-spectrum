@@ -27,17 +27,17 @@ function loadPdfjs(){
 async function readReport(file){
  if(busy)return;busy=true;status(`Reading ${file.name}…`);
  try{
-  let text,page=null,scanned=false;
+  let text,page=null,scanned=false,unit='';
   if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
    const lib=await loadPdfjs(),doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,pages=[];
    for(let i=1;i<=doc.numPages;i++){status(`Scanning page ${i} of ${doc.numPages}…`);const p=await doc.getPage(i);pages.push({items:(await p.getTextContent()).items,width:p.getViewport({scale:1}).width});}
-   const found=extractFromPages(pages);text=found.text;page=found.page;scanned=found.textLength<40;
+   const found=extractFromPages(pages);text=found.text;page=found.page;unit=found.unit;scanned=found.textLength<40;
   }else text=await file.text();
-  accept(parseCOA(text),{file:file.name,page,scanned});
+  accept(parseCOA(text),{file:file.name,page,scanned,unit});
  }catch(e){status(e?.name==='PasswordException'?'This PDF is password protected. Remove the password and try again.':(e?.message||'This file could not be read.'),true);}
  finally{busy=false;$('#fsid-file').value='';}
 }
-function accept(parsed,{file='',page=null,scanned=false,defaults={},sample=false}={}){
+function accept(parsed,{file='',page=null,scanned=false,unit='',defaults={},sample=false}={}){
  $('#fsid-sample-note').hidden=!sample;if(!sample)sampleMeta=null;
  const count=Object.values(parsed.values).filter(v=>v>0).length;
  if(count<2){
@@ -45,12 +45,18 @@ function accept(parsed,{file='',page=null,scanned=false,defaults={},sample=false
    :'We could not find a terpene panel in this report. A Spectrum ID is built from terpene results, so the report needs to include them. Ask your lab for the terpene analysis, or paste the table below.',true);
   $('#fsid-paste-wrap').open=true;return false;
  }
+ // Never draw a kit from numbers no flower can test at: the unit was misread, so stop and say so.
+ if(parsed.implausible){
+  status(`The terpenes in this report add up to ${parsed.sum.toLocaleString('en-US',{maximumFractionDigits:1})}%, which is far more than flower can hold. Your lab is probably using a unit we did not recognize, so we stopped instead of making a kit from wrong numbers.`,true);
+  return false;
+ }
+ const from=[unit,...parsed.units].find(u=>u&&u!=='%');
  flower={values:{...parsed.values},matched:parsed.matched,unmapped:parsed.unmapped,thc:parsed.thc,reportedTotal:parsed.reportedTotal,page,file};
  $('#fsid-name').value=defaults.name||parsed.meta.product||file.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'';
  if(defaults.farm!=null)$('#fsid-farm').value=defaults.farm;
  if(defaults.handle!=null)$('#fsid-handle').value=defaults.handle;
  $('#fsid-start').hidden=true;$('#fsid-result').hidden=false;
- status(sample?`Read ${count} terpenes from the Grape Diamonds lab results. Step through the values, then the kit below.`:`Read ${count} terpenes${page?` from page ${page}`:''}${file?` of ${file}`:''}. Check them against your report.`);
+ status(sample?`Read ${count} terpenes from the Grape Diamonds lab results. Step through the values, then the kit below.`:`Read ${count} terpenes${page?` from page ${page}`:''}${file?` of ${file}`:''}. ${from?`Your lab lists them in ${from==='ppm'?'parts per million (ppm, the same as µg/g)':from}, so we converted them to percent. `:''}Check them against your report.`);
  renderRows();render();$('#fsid-card').scrollIntoView({block:'nearest'});return true;
 }
 function renderRows(){

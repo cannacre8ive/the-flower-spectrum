@@ -109,3 +109,33 @@ test('the kit buyer sheet uses only terpene values and leaves commercial fields 
  const doc=kitBuyerDocument(f,{farm:'Ideal Cannabis'});assert.ok(doc.startsWith('<!doctype html>'));assert.ok(doc.includes('contenteditable="true"'));assert.ok(doc.includes('.chemovar-sheet{'));
  assert.ok(buyerDocument(STRAINS[0],'Farm').includes('.chemovar-sheet{'));
 });
+test('percent, mg/g and ppm reports of the same flower read as the same values',()=>{
+ const want={limonene:.87,linalool:.44,myrcene:.14};
+ const item=(str,x,y)=>({str,transform:[1,0,0,1,x,y],width:str.length*5}),row=(y,...cells)=>cells.map((c,i)=>item(c,40+i*110,y));
+ const pdf=(head,rows,units)=>{const f=extractFromPages([{width:612,items:[item('Terpenes',40,700),...row(670,...head),...(units?units.map((u,i)=>item(u,40+(i+1)*110,655)):[]),...rows.flatMap((r,i)=>row(640-i*20,...r))]}]);return {...parseCOA(f.text),unit:f.unit};};
+ const pct=[['Limonene','0.02','0.87'],['Linalool','0.02','0.44'],['Myrcene','0.02','0.14']],mgg=[['Limonene','0.2','8.7'],['Linalool','0.2','4.4'],['Myrcene','0.2','1.4']],ppm=[['Limonene','200','8,700'],['Linalool','200','4400'],['Myrcene','200','1400']];
+ for(const [head,rows,unit,units] of [[['Analyte','LOQ','Result (%)'],pct,'%'],[['Analyte','LOQ','Result (mg/g)'],mgg,'mg/g'],...['ppm','mg/kg','µg/g','μg/g','ug/g','mcg/g'].map(u=>[['Analyte','LOQ',`Result (${u})`],ppm,'ppm']),[['Analyte','LOQ','Result'],ppm,'ppm',['µg/g','µg/g']],[['Analyte','LOQ','Result'],mgg,'mg/g',['mg/g','mg/g']]]){
+  const r=pdf(head,rows,units);assert.deepEqual(r.values,want,head.join()+(units||''));assert.equal(r.unit,unit);assert.equal(r.implausible,false);
+ }
+ for(const text of ['Analyte\tLOQ (mg/g)\tResult (mg/g)\nLimonene\t0.2\t8.7\nLinalool\t0.2\t4.4\nMyrcene\t0.2\t1.4','Terpene,Result (ppm)\nLimonene,8700\nLinalool,4400\nMyrcene,1400','Analyte,Result (mg/g)\nLimonene,8.7\nLinalool,4.4\nMyrcene,1.4','Limonene 8,700 ppm\nLinalool 4400 µg/g\nMyrcene 1.4 mg/g','Limonene,0.87\nLinalool,0.44\nMyrcene,0.14'])assert.deepEqual(parseCOA(text).values,want,text);
+ assert.deepEqual(parseCOA('Analyte,Result %\n1,8-Cineole,0.05\nLimonene,0.87').values,{eucalyptol:.05,limonene:.87});
+});
+test('a value under the reporting limit is a non-detect, not the limit itself',()=>{
+ assert.deepEqual(parseCOA('Myrcene <0.02 %\nLimonene 0.87 %\nLinalool 0.44 %').values,{limonene:.87,linalool:.44});
+ const item=(str,x,y)=>({str,transform:[1,0,0,1,x,y],width:str.length*5}),row=(y,...cells)=>cells.map((c,i)=>item(c,40+i*110,y));
+ const f=extractFromPages([{width:612,items:[item('Terpenes',40,700),...row(670,'Analyte','LOQ','Result (%)'),...row(650,'Limonene','0.02','0.87'),...row(630,'Linalool','0.02','0.44'),...row(610,'Myrcene','0.02','<0.02'),...row(590,'Terpinolene','0.02','<LOQ (0.02)')]}]);
+ assert.deepEqual(parseCOA(f.text).values,{limonene:.87,linalool:.44});
+});
+test('a total no flower can reach is flagged instead of drawn',()=>{
+ assert.equal(parseCOA('Limonene 8700\nLinalool 4400').implausible,true);
+ assert.equal(parseCOA('Limonene 8.7\nLinalool 4.4').implausible,true);
+ assert.equal(parseCOA('Limonene 2.4 %\nLinalool 1.9 %\nMyrcene 1.6 %').implausible,false);
+});
+test('THC is read in the unit its table states',()=>{
+ const item=(str,x,y)=>({str,transform:[1,0,0,1,x,y],width:str.length*4}),row=(y,...cells)=>cells.map((c,i)=>item(c,320+i*70,y));
+ const terps=[item('Terpenes',40,700),item('Limonene',40,650),item('0.87 %',200,650),item('Linalool',40,630),item('0.44 %',200,630)];
+ const thc=(head,...rows)=>parseCOA(extractFromPages([{width:612,items:[...row(700,...head),...rows.flatMap((r,i)=>row(680-i*20,...r))]},{width:612,items:terps}]).text).thc;
+ assert.equal(thc(['Analyte','LOQ','Mass %','mg/g'],['THCa','0.4','31.30','313.0'],['Δ9-THC','0.4','1.52','15.2']),28.97);
+ assert.equal(thc(['Analyte','LOQ','mg/g','Mass %'],['THCa','0.4','313.0','31.30'],['Δ9-THC','0.4','15.2','1.52']),28.97);
+ assert.equal(thc(['Analyte','LOQ','mg/g'],['THCa','0.4','313.0'],['Δ9-THC','0.4','15.2']),28.97);
+});
