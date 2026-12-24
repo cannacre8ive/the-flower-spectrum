@@ -1,5 +1,5 @@
 // The free Spectrum ID tool: lab report in, identity kit out.
-import {PROFILES,bandSegments,blendName} from './engine.js';
+import {PROFILES,bandSegments,leadProfiles,blendName} from './engine.js';
 import {fingerprint,strip,exportArtwork,escapeXML as esc} from './visuals.js';
 import {profileContent} from './content.js';
 import {parseCOA,extractFromPages,missingFromTotal,LABELS as TERPENE_LABELS} from './coa.js';
@@ -81,7 +81,7 @@ function socialFormats(){return [...(photo?[PHOTO_FORMAT]:[]),PROFILE_FORMAT,...
 function socialArt(f,format){return socialSVG(format.id,{...f,thc:flower.thc},{farm:farm(),handle:handle(),profileCopy:profileContent[f.leadIndex],footer:'From the lab report · Aroma model, not an effects claim',stat:totalStat(f),dropKicker:'New drop',photo:photo?.url,photoLed:true});}
 function clipData(f){return {name:f.name,farm:farm(),handle:handle(),blend:blendName(f.c),ranked:f.c.ranked,segments:bandSegments(f.c),top:f.panel,total:f.totalTerp,code:f.code,photo:photo?.image||null};}
 function captions(f){
- const [a,b,c]=f.panel,lead=profileContent[f.leadIndex],blend=blendName(f.c),who=$('#fsid-farm').value.trim(),segs=bandSegments(f.c),second=segs[1]&&profileContent[PROFILES.findIndex(p=>p.key===segs[1].key)].name.toLowerCase();
+ const [a,b,c]=f.panel,lead=profileContent[f.leadIndex],blend=blendName(f.c),who=$('#fsid-farm').value.trim(),segs=leadProfiles(f.c),second=segs[1]&&profileContent[PROFILES.findIndex(p=>p.key===segs[1].key)].name.toLowerCase();
  const tops=[a,b,c].filter(Boolean).map(p=>`${p[0]} ${p[1].toFixed(2)}%`),list=tops.length>1?tops.slice(0,-1).join(', ')+' and '+tops[tops.length-1]:tops[0];
  return [
   ['Launch post',`Meet ${f.name}${who?` from ${who}`:''}. Its Spectrum ID reads ${blend}: ${lead.notes.toLowerCase().replace(/\.$/,'').split('. ').join(', ')}. The lab report shows ${list}, with ${totalStat(f).value} total terpenes.\n\n#terpenes #flowerspectrum`],

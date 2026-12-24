@@ -25,7 +25,7 @@ export function labelSVG(kind,flower,{farm='',dark=false}={}){
  if(kind==='round'){
   a+=`<circle cx="300" cy="300" r="298" fill="${bg}"/><circle cx="300" cy="300" r="284" fill="none" stroke="${rule}" stroke-width="2"/>`+fp(c,105,58,390,dark);
   a+=t(300,476,flower.name,fit(flower.name,40,400),ink,serif,'text-anchor="middle"')+t(300,510,blend+' · '+code,17,soft,sans,'text-anchor="middle"');
-  a+=`<clipPath id="arc"><circle cx="300" cy="300" r="284"/></clipPath><g clip-path="url(#arc)">${band(c,0,540,600,60)}</g>`;
+  a+=`<clipPath id="arc"><circle cx="300" cy="300" r="284"/></clipPath><g clip-path="url(#arc)">${band(c,148,540,304,60)}</g>`;
  }else if(kind==='strip'){
   a+=`<rect width="${w}" height="${h}" fill="${bg}"/>`+fp(c,24,24,252,dark);
   a+=t(310,112,flower.name,fit(flower.name,76,620),ink,serif)+t(312,158,blend+'  ·  '+total,22,soft)+band(c,310,196,850,44);

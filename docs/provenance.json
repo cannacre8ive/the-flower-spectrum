@@ -5,49 +5,65 @@
       "source_filename": "Background+Border.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/gmo.jpg",
-      "sha256": "904d98ed4bff1c54552b8f1fd256e8ea4c91eb0210e2bf2b4356c994198b0a46"
+      "sha256": "4fa072aab64e1d0f5eeb5eff1190cb87dd5e65d605924a608a2be76c4c6663e7",
+      "supplied_sha256": "904d98ed4bff1c54552b8f1fd256e8ea4c91eb0210e2bf2b4356c994198b0a46",
+      "change": "Spectrum strip redrawn to show the full profile; the rest of the artwork is as supplied."
     },
     {
       "source_filename": "Background+Border-1.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/gorilla-glue.jpg",
-      "sha256": "59fd29c047470c8f52b32850347534679fcb36a7615bf041ca290a9bb43293ce"
+      "sha256": "35756574e64fd3b88dfe06d40189248fa052c088f558a486e8232d8541064aea",
+      "supplied_sha256": "59fd29c047470c8f52b32850347534679fcb36a7615bf041ca290a9bb43293ce",
+      "change": "Spectrum strip redrawn to show the full profile; the rest of the artwork is as supplied."
     },
     {
       "source_filename": "Background+Border-2.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/grapefruit-slushie.jpg",
-      "sha256": "0378fde958ce05d24f9713a8e81db4bec5b8563c3a0cdc7c92e793b7f9547f5d"
+      "sha256": "fd35b0e4b6ea72dfc036cec1a7c9e748b0824da4a0e27a4dfc9a4e501182091f",
+      "supplied_sha256": "0378fde958ce05d24f9713a8e81db4bec5b8563c3a0cdc7c92e793b7f9547f5d",
+      "change": "Spectrum strip redrawn to show the full profile; the rest of the artwork is as supplied."
     },
     {
       "source_filename": "Background+Border-3.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/blue-magoo.jpg",
-      "sha256": "94666553fa6153bd952b09e209ac9fc5c9758abf697f9be9f45c9aaf5fa93e8d"
+      "sha256": "00767471050a0528787b4d92f05fce7436a56398005497210cfc983e5ad80535",
+      "supplied_sha256": "94666553fa6153bd952b09e209ac9fc5c9758abf697f9be9f45c9aaf5fa93e8d",
+      "change": "Spectrum strip redrawn to show the full profile; the rest of the artwork is as supplied."
     },
     {
       "source_filename": "Background+Border-4.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/layer-cake.jpg",
-      "sha256": "aeff93bc922608ca261881e9310e27fd26f530a9e05bf52e49679685d46f6776"
+      "sha256": "5def4bf8751d0347f3b9bfff02665e9b6cad51a400e9c50e6ea52dcd23db01ad",
+      "supplied_sha256": "aeff93bc922608ca261881e9310e27fd26f530a9e05bf52e49679685d46f6776",
+      "change": "Spectrum strip redrawn to show the full profile; the rest of the artwork is as supplied."
     },
     {
       "source_filename": "Background+Border-5.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/kush-mints.jpg",
-      "sha256": "9d52241c81f47dbb8fb9bbe02ae98fd7ea907388939f156a7fd1667a413b96c5"
+      "sha256": "c46c9f492c3f14de6dfb8c7ef5031be91698c98dd6eef3bdb646733a9b2bae8e",
+      "supplied_sha256": "9d52241c81f47dbb8fb9bbe02ae98fd7ea907388939f156a7fd1667a413b96c5",
+      "change": "Spectrum strip redrawn to show the full profile; the rest of the artwork is as supplied."
     },
     {
       "source_filename": "Background+Border-6.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/frosted-cherry-cookies.jpg",
-      "sha256": "88a9388c3def802d5b07184e6122f55e6d59f961ca1b4493f10c245c70cc5b2d"
+      "sha256": "56f6ad944624ac35e9805b8fe34f57d034b5aed1daa3c809022152750a882653",
+      "supplied_sha256": "88a9388c3def802d5b07184e6122f55e6d59f961ca1b4493f10c245c70cc5b2d",
+      "change": "Spectrum strip redrawn to show the full profile; the rest of the artwork is as supplied."
     },
     {
       "source_filename": "Background+Border-7.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/grape-diamonds.jpg",
-      "sha256": "a59fd0537401fb30ff144ea298be28a3c9bbc3685d271d6247604939d3989497"
+      "sha256": "27e5170c1c3d4162fd11e9fbd985e304d8ae5284b93699733a1433beb41c4613",
+      "supplied_sha256": "a59fd0537401fb30ff144ea298be28a3c9bbc3685d271d6247604939d3989497",
+      "change": "Spectrum strip redrawn to show the full profile; the rest of the artwork is as supplied."
     },
     {
       "source_filename": "Soft.png",
