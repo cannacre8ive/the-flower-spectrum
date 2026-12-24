@@ -1,5 +1,6 @@
 // A short vertical clip of one flower's Spectrum ID, drawn on canvas and recorded in the browser.
 import {PROFILES} from './engine.js';
+import {DIVIDER} from './visuals.js';
 export const CLIP={width:1080,height:1920,duration:7,fps:30};
 const serif='Newsreader, Georgia, serif',sans='"DM Sans", Arial, sans-serif';
 const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>1-Math.pow(1-clamp(v),3),span=(t,start,len)=>ease((t-start)/len);
@@ -33,7 +34,7 @@ export function drawClip(ctx,data,t){
  a=span(t,3.3,.7);ctx.globalAlpha=a;ctx.fillStyle=lead.color;ctx.font=`400 42px ${sans}`;ctx.fillText(data.blend+'  ·  '+data.total.toFixed(2)+'% terpenes',70,1410+24*(1-a));
  // Strip sweeps in from the left.
  const sweep=span(t,3.8,.9);ctx.globalAlpha=1;ctx.save();ctx.beginPath();ctx.rect(68,1464,944*sweep,66);ctx.clip();let x=68;
- data.segments.forEach(s=>{ctx.fillStyle=s.color;ctx.fillRect(x,1464,944*s.frac+1,66);x+=944*s.frac;});ctx.restore();
+ data.segments.forEach((s,i)=>{ctx.fillStyle=s.color;ctx.fillRect(x,1464,944*s.frac+1,66);if(i){ctx.fillStyle=DIVIDER;ctx.fillRect(x-2,1464,4,66);}x+=944*s.frac;});ctx.restore();
  data.top.slice(0,3).forEach(([label,value],i)=>{a=span(t,4.6+i*.16,.6);ctx.globalAlpha=a;const y=1614+i*60+18*(1-a);
   ctx.fillStyle='#dedaca';ctx.font=`400 36px ${sans}`;ctx.textAlign='left';ctx.fillText(label,68,y);ctx.textAlign='right';ctx.fillStyle='#eee9dd';ctx.fillText(value.toFixed(2)+'%',1012,y);});
  a=span(t,5.5,.6);ctx.globalAlpha=a;ctx.fillStyle='#414837';ctx.fillRect(68,1800,944,2);

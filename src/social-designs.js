@@ -1,5 +1,5 @@
-import {PROFILES,TERPENES,classify,bandSegments,blendName} from './engine.js';
-import {fingerprint,escapeXML as esc} from './visuals.js';
+import {PROFILES,TERPENES,classify,blendName} from './engine.js';
+import {fingerprint,stripSVG,escapeXML as esc} from './visuals.js';
 export const FORMATS=[
  {id:'highlight',title:'Strain highlight',size:[1080,1080],shape:'1:1 / Feed',role:'Introduce the flower',description:'A signature launch card: strain, aroma identity, leading analytes, and a distinctive fingerprint. A coherent starting point for a farm’s feed.'},
  {id:'drop',title:'Drop announcement',size:[1080,1920],shape:'9:16 / Story',role:'Make the introduction',description:'A full-height story with room for the flower’s character. The same palette and fingerprint make a release recognizable before the reader reaches the farm name.'},
@@ -28,7 +28,7 @@ export function brandSVG(x,y,scale=1){return `<g transform="translate(${x} ${y})
 function text(x,y,value,size=30,color='#eee9dd',font='DM Sans,Arial,sans-serif',extra=''){return `<text x="${x}" y="${y}" fill="${color}" font-family="${font}" font-size="${size}" ${extra}>${esc(value)}</text>`;}
 function lines(x,y,value,size=30,width=48,color='#c1bdaf',line=1.35){const words=value.split(/\s+/),rows=[''];for(const word of words){let n=rows.length-1;if((rows[n]+' '+word).trim().length>width&&rows[n])rows.push(word);else rows[n]+=(rows[n]?' ':'')+word;}return rows.map((r,i)=>text(x,y+i*size*line,r,size,color)).join('');}
 function fp(c,x,y,size){return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 500 500">${fingerprint(c,{dark:true}).replace(/<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`;}
-function band(c,x,y,w,h){let offset=x;return bandSegments(c).map(p=>{const width=w*p.frac,s=`<rect x="${offset}" y="${y}" width="${width}" height="${h}" fill="${p.color}"/>`;offset+=width;return s;}).join('');}
+const band=(c,x,y,w,h)=>stripSVG(c,x,y,w,h,4);
 const fit=(value,size,max,per=.47)=>Math.min(size,Math.floor(max/(Math.max(value.length,1)*per)));
 // With a flower photo, the strain highlight and the drop story are led by the photograph.
 function photoHighlight(strain,c,o){

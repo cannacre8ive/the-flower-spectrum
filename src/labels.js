@@ -1,6 +1,6 @@
 // Print-ready label art for a classified flower. Sizes are 300 px per inch.
-import {bandSegments,blendName} from './engine.js';
-import {fingerprint,escapeXML as esc} from './visuals.js';
+import {blendName} from './engine.js';
+import {fingerprint,stripSVG,escapeXML as esc} from './visuals.js';
 export const LABELS=[
  {id:'jar',title:'Jar label',size:[900,600],shape:'3 × 2 in',description:'Fingerprint, name, strip and the three leading terpenes. Sized for the front of a jar or pouch.'},
  {id:'round',title:'Round seal',size:[600,600],shape:'2 in round',description:'The fingerprint as a mark. For lids, bags and tamper seals.'},
@@ -15,7 +15,7 @@ export function spectrumCode(c){
 const serif='Newsreader,Georgia,serif',sans='DM Sans,Arial,sans-serif';
 const t=(x,y,v,size,fill,font=sans,extra='')=>`<text x="${x}" y="${y}" fill="${fill}" font-family="${font}" font-size="${size}" ${extra}>${esc(v)}</text>`;
 function fp(c,x,y,size,dark){return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 500 500">${fingerprint(c,{dark}).replace(/<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`;}
-function band(c,x,y,w,h){let o=x;return bandSegments(c).map(p=>{const bw=w*p.frac,s=`<rect x="${o.toFixed(2)}" y="${y}" width="${bw.toFixed(2)}" height="${h}" fill="${p.color}"/>`;o+=bw;return s;}).join('');}
+const band=(c,x,y,w,h)=>stripSVG(c,x,y,w,h,4);
 const fit=(value,size,max,per=.52)=>Math.min(size,Math.floor(max/(Math.max(value.length,1)*per)));
 export function labelSVG(kind,flower,{farm='',dark=false}={}){
  const L=LABELS.find(l=>l.id===kind)||LABELS[0],[w,h]=L.size,c=flower.c,blend=blendName(c);
