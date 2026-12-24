@@ -1,11 +1,12 @@
-// Landing page previews and the free Spectrum ID tool: lab report in, identity kit out.
-import {PROFILES,STRAINS,classify,bandSegments,blendName} from './engine.js';
+// The free Spectrum ID tool: lab report in, identity kit out.
+import {PROFILES,bandSegments,blendName} from './engine.js';
 import {fingerprint,strip,exportArtwork,escapeXML as esc} from './visuals.js';
 import {profileContent} from './content.js';
 import {parseCOA,extractFromPages,LABELS as TERPENE_LABELS} from './coa.js';
 import {FORMATS,PHOTO_FORMAT,PROFILE_FORMAT,socialSVG,saveSocial,saveFile,pngBlob} from './social-designs.js';
 import {LABELS,labelSVG,spectrumCode} from './labels.js';
 import {kitBuyerSheet,kitBuyerDocument} from './buyer-sheet.js';
+import {describe} from './describe.js';
 import {CLIP,drawClip,clipFonts,clipMime,recordClip} from './clip.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const isDark=()=>document.documentElement.dataset.theme!=='light';
@@ -13,33 +14,6 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let toastTimer;
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3500);}
 const slug=s=>String(s||'flower').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'flower';
-
-/* ---------- Shared: turn terpene values into everything the designs need ---------- */
-export function aromaLine(c){
- const segs=bandSegments(c),lead=profileContent[PROFILES.findIndex(p=>p.key===segs[0].key)];
- const notes=lead.notes.replace(/\.$/,'').split('. ').join(', ').toLowerCase();
- const support=segs.slice(1).map(s=>profileContent[PROFILES.findIndex(p=>p.key===s.key)].name.toLowerCase());
- return `${lead.name}-forward: ${notes}.`+(support.length?` ${support.join(' and ').replace(/^./,m=>m.toUpperCase())} in support.`:'');
-}
-export function describe(values,name){
- const kept=Object.fromEntries(Object.entries(values).filter(([,v])=>v>0)),c=classify(kept);if(!c)return null;
- const panel=Object.entries(kept).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[TERPENE_LABELS[k]||k,v]);
- return {id:'your-flower',name,values:kept,c,panel,totalTerp:panel.reduce((a,p)=>a+p[1],0),aroma:aromaLine(c),code:spectrumCode(c),leadIndex:PROFILES.findIndex(p=>p.key===c.ranked[0].key)};
-}
-
-/* ---------- Landing ---------- */
-const km=STRAINS.find(s=>s.id==='km'),kmFlower=describe(km.values,km.name);
-function renderLanding(){
- $('#landing-fingerprint').innerHTML=fingerprint(kmFlower.c,{dark:isDark(),labels:true});
- $('#landing-caption').innerHTML=`<strong>${km.name}</strong><span>${blendName(kmFlower.c)} · Spectrum ID ${kmFlower.code}</span>${strip(kmFlower.c)}<small>Historical sample, July 2023</small>`;
- $('#landing-tiles').innerHTML=[
-  ['Fingerprint ID','Ten fixed sectors. One shape that belongs to your flower.',fingerprint(kmFlower.c,{dark:isDark()})],
-  ['Label art','Jar labels, round seals and shelf strips at print size.',labelSVG('jar',kmFlower,{farm:'Ideal Cannabis'})],
-  ['Social graphics','Feed, story and portrait posts at full resolution.',socialSVG('highlight',km)],
-  ['Short clip and captions','A vertical animation of your fingerprint, with words to post beside it.',socialSVG('fingerprint',km)]
- ].map(([title,copy,art],i)=>`<a class="kit-tile" href="/spectrum-id"><div class="kit-tile-art" data-tile="${i}">${art}</div><h3>${title}</h3><p>${copy}</p></a>`).join('');
-}
-renderLanding();
 
 /* ---------- Reading a report ---------- */
 let flower=null,photo=null,kit='social',socialIndex=0,labelIndex=0,labelDark=false,clipFrame=0,busy=false;
@@ -97,7 +71,7 @@ function totalStat(f){
  return {value,label:reported?'total terpenes · lab report':'terpenes read from the report',line:value+' terpenes'};
 }
 function socialFormats(){return [...(photo?[PHOTO_FORMAT]:[]),PROFILE_FORMAT,...FORMATS.filter(f=>f.id!=='compare')];}
-function socialArt(f,format){return socialSVG(format.id,{...f,thc:flower.thc},{farm:farm(),handle:handle(),profileCopy:profileContent[f.leadIndex],footer:'From the lab report · Aroma model, not an effects claim',stat:totalStat(f),dropKicker:'New drop',photo:photo?.url});}
+function socialArt(f,format){return socialSVG(format.id,{...f,thc:flower.thc},{farm:farm(),handle:handle(),profileCopy:profileContent[f.leadIndex],footer:'From the lab report · Aroma model, not an effects claim',stat:totalStat(f),dropKicker:'New drop',photo:photo?.url,photoLed:true});}
 function clipData(f){return {name:f.name,farm:farm(),handle:handle(),blend:blendName(f.c),ranked:f.c.ranked,segments:bandSegments(f.c),top:f.panel,total:f.totalTerp,code:f.code,photo:photo?.image||null};}
 function captions(f){
  const [a,b,c]=f.panel,lead=profileContent[f.leadIndex],blend=blendName(f.c),who=$('#fsid-farm').value.trim(),segs=bandSegments(f.c),second=segs[1]&&profileContent[PROFILES.findIndex(p=>p.key===segs[1].key)].name.toLowerCase();
@@ -224,5 +198,5 @@ $('#kit-info').addEventListener('click',e=>{
 $('#kit-info').addEventListener('change',e=>{if(e.target.id==='label-dark'){labelDark=e.target.checked;renderKit();}});
 $('#kit-stage').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const text=captions(now())[Number(b.dataset.copy)][1];try{await navigator.clipboard.writeText(text);toast('Caption copied.');}catch{toast('Copy is not available here. Select the text instead.');}});
 $('#fsid-card').addEventListener('click',e=>{const b=e.target.closest('[data-save-id]');if(!b)return;const f=now();saveFile(exportArtwork(f.c,{view:b.dataset.saveId,name:f.name,status:'From the lab report'}),`${slug(f.name)}-spectrum-${b.dataset.saveId}.svg`,'image/svg+xml');toast('Your editable SVG is saved.');});
-document.addEventListener('fs-theme',()=>{renderLanding();render();});
+document.addEventListener('fs-theme',render);
 document.addEventListener('fs-route',e=>{if(e.detail!=='id')cancelAnimationFrame(clipFrame);else if(flower&&kit==='clip')renderKit();});
