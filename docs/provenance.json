@@ -5,55 +5,65 @@
       "source_filename": "Background+Border.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/gmo.jpg",
-      "sha256": "904d98ed4bff1c54552b8f1fd256e8ea4c91eb0210e2bf2b4356c994198b0a46"
+      "sha256": "1730c5350f5adbde5b72646059d98355758d51567e98fd906605539076f2a716",
+      "supplied_sha256": "904d98ed4bff1c54552b8f1fd256e8ea4c91eb0210e2bf2b4356c994198b0a46",
+      "change": "A fine dark line is drawn between the strip colors; the rest of the artwork is unchanged."
     },
     {
       "source_filename": "Background+Border-1.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/gorilla-glue.jpg",
-      "sha256": "59fd29c047470c8f52b32850347534679fcb36a7615bf041ca290a9bb43293ce"
+      "sha256": "13cbb62f478cf2741750a3dbfc7b4cc7422a18e3d92e7294137f41e968e82330",
+      "supplied_sha256": "59fd29c047470c8f52b32850347534679fcb36a7615bf041ca290a9bb43293ce",
+      "change": "A fine dark line is drawn between the strip colors; the rest of the artwork is unchanged."
     },
     {
       "source_filename": "Background+Border-2.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/grapefruit-slushie.jpg",
-      "sha256": "6c5452194d5f9305f95939127fef4fe6b384a68d519c7e6271ab849b73244501",
+      "sha256": "dbbf02ec213ea44bb053995ff415bdb1eaa08b33658a6a039b570b22005d8d6d",
       "supplied_sha256": "0378fde958ce05d24f9713a8e81db4bec5b8563c3a0cdc7c92e793b7f9547f5d",
-      "change": "The supplied strip was one solid color. It is redrawn to include the second-loudest profile; the rest of the artwork is as supplied."
+      "change": "The supplied strip was one solid color. It is redrawn to include the second-loudest profile, with a fine dark line between the colors; the rest of the artwork is unchanged."
     },
     {
       "source_filename": "Background+Border-3.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/blue-magoo.jpg",
-      "sha256": "3c16548421d08bc383d0e0d62a2dcd3e1fa532ae584363ea771baf16e9b016de",
+      "sha256": "d5967447bbded997165ad692eef2a32a7d92cb7efcda373ae6cde95eddffffbe",
       "supplied_sha256": "94666553fa6153bd952b09e209ac9fc5c9758abf697f9be9f45c9aaf5fa93e8d",
-      "change": "The supplied strip was one solid color. It is redrawn to include the second-loudest profile; the rest of the artwork is as supplied."
+      "change": "The supplied strip was one solid color. It is redrawn to include the second-loudest profile, with a fine dark line between the colors; the rest of the artwork is unchanged."
     },
     {
       "source_filename": "Background+Border-4.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/layer-cake.jpg",
-      "sha256": "b7ba01588d57844049f5bd9905cf5196aa3ea787084ab5f928639be7fcf8a3b8",
+      "sha256": "6438999d7e5d77206a5baa99626581e73ad0baad46289a139937de817cf50182",
       "supplied_sha256": "aeff93bc922608ca261881e9310e27fd26f530a9e05bf52e49679685d46f6776",
-      "change": "The supplied strip was one solid color. It is redrawn to include the second-loudest profile; the rest of the artwork is as supplied."
+      "change": "The supplied strip was one solid color. It is redrawn to include the second-loudest profile, with a fine dark line between the colors; the rest of the artwork is unchanged."
     },
     {
       "source_filename": "Background+Border-5.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/kush-mints.jpg",
-      "sha256": "9d52241c81f47dbb8fb9bbe02ae98fd7ea907388939f156a7fd1667a413b96c5"
+      "sha256": "3c149a9d035c53d7eef2562b52556c99bfb2d97aecf28073a9ae7e2b3daf4a20",
+      "supplied_sha256": "9d52241c81f47dbb8fb9bbe02ae98fd7ea907388939f156a7fd1667a413b96c5",
+      "change": "A fine dark line is drawn between the strip colors; the rest of the artwork is unchanged."
     },
     {
       "source_filename": "Background+Border-6.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/frosted-cherry-cookies.jpg",
-      "sha256": "88a9388c3def802d5b07184e6122f55e6d59f961ca1b4493f10c245c70cc5b2d"
+      "sha256": "26382d12be3ec6e3a291f3cb5f5bdcd84deae5d4124e94fdbb9bc7103b6f83fd",
+      "supplied_sha256": "88a9388c3def802d5b07184e6122f55e6d59f961ca1b4493f10c245c70cc5b2d",
+      "change": "A fine dark line is drawn between the strip colors; the rest of the artwork is unchanged."
     },
     {
       "source_filename": "Background+Border-7.jpg",
       "source_group": "supplied-artwork",
       "published_path": "public/assets/cards/grape-diamonds.jpg",
-      "sha256": "a59fd0537401fb30ff144ea298be28a3c9bbc3685d271d6247604939d3989497"
+      "sha256": "2ce65a395e9cad4f16aad1013aa4cbcf3f282fc79dbf998ba550d40afa1552ac",
+      "supplied_sha256": "a59fd0537401fb30ff144ea298be28a3c9bbc3685d271d6247604939d3989497",
+      "change": "A fine dark line is drawn between the strip colors; the rest of the artwork is unchanged."
     },
     {
       "source_filename": "Soft.png",
