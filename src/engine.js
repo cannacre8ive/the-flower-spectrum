@@ -78,12 +78,12 @@ function leadProfiles(c){
   if(!c)return[];const r=c.ranked.filter(x=>x.pct>0);if(!r.length)return[];
   return r.filter(x=>x.pct>=r[0].pct*0.6).slice(0,3);
 }
-// The spectrum strip is the fingerprint unrolled: every profile that registers, in the same fixed order as the
-// wheel, each as wide as its share. It is never cut down to the leaders, so one loud note cannot turn it solid.
+// The spectrum strip is the quick read; the fingerprint is the full one. It shows the loudest two or three profiles,
+// loudest first, sized by their share of the group. The runner-up always joins, so a strip is never one solid color.
 function bandSegments(c){
-  if(!c)return[];const by=Object.fromEntries(c.ranked.map(p=>[p.key,p.pct]));
-  const segs=PROFILES.filter(p=>by[p.key]>0),total=segs.reduce((a,p)=>a+by[p.key],0)||1;
-  return segs.map(p=>({key:p.key,color:p.color,label:p.label,short:p.short,frac:by[p.key]/total,pct:by[p.key]}));
+  if(!c)return[];const lead=leadProfiles(c),segs=lead.length>1?lead:c.ranked.filter(x=>x.pct>0).slice(0,2);
+  const total=segs.reduce((a,s)=>a+s.pct,0)||1;
+  return segs.map(s=>({key:s.key,color:s.color,label:s.label,short:s.short,frac:s.pct/total,pct:s.pct}));
 }
 function blendName(c){const segs=leadProfiles(c);if(segs.length<=1)return caps(shortOf(segs[0]?.key||c.ranked[0].key));return segs.slice(0,2).map(s=>caps(shortOf(s.key))).join("-");}
 function caps(s){return s.charAt(0)+s.slice(1).toLowerCase();}
