@@ -86,13 +86,13 @@ The site is deliberately dependency-light: native browser modules, semantic HTML
 
 This is a **portfolio demonstration**, not a retail storefront or a validated scientific classifier. The supplied Social Kit prototype includes July 2023 historical panels for Jelly Breath, Sunday Driver, and Kush Mints. Original laboratory PDFs were not supplied, and these data have not been independently validated.
 
-The engine now models all 38 library terpenes, using the COA classifier’s parameters, so an uploaded panel is scored in full; the three historical samples score exactly as before. The lab retains the prototype’s classification weights and gas-balance heuristic. Fingerprint lengths are relative to the strongest profile. Model score percentages are rounded independently and may not total exactly 100%. The strip includes up to three profiles at 60% or more of the leader, then normalizes their widths within the selected group.
+The engine now models all 38 library terpenes, using the COA classifier’s parameters, so an uploaded panel is scored in full; the three historical samples score exactly as before. The lab retains the prototype’s classification weights and gas-balance heuristic. Fingerprint lengths are relative to the strongest profile. Model score percentages are rounded independently and may not total exactly 100%. The strip is the fingerprint unrolled: every profile that registers, in the wheel’s fixed order, each as wide as its share. Only the blend name is limited to the leaders (up to three profiles at 60% or more of the top score).
 
 The six sliders edit six primary notes; the selected sample’s other modeled terpenes remain present. Clear resets **all** values. Any edit is labeled illustrative. The ten profile-atlas signatures are expressly illustrative, not measured cultivar profiles. A displayed total is the sum of modeled terpene inputs, which may differ from the source panel’s total because unmodeled analytes are excluded.
 
 The expanded Social Kit designs retain the source formats and data while replacing unsupported “validated COA” language with historical-source labels. The comparison is titled “Same system. Different flower.” because the chosen samples have different THC values. Current commercial fields are shown as not supplied.
 
-Original cards are preserved byte-for-byte, including their SIM/REAL labels. Those labels are source content, not independent verification. Original profile artwork may contain legacy educational copy; it is shown as design artwork, not an endorsed effects claim. Aroma profiles do not predict medical outcomes.
+The specimen cards are the supplied artwork, including their SIM/REAL labels, with one change: the spectrum strip is redrawn to the full-spectrum rule from the values in the source gallery. The untouched originals are in Git history before that change. Those labels are source content, not independent verification. Original profile artwork may contain legacy educational copy; it is shown as design artwork, not an endorsed effects claim. Aroma profiles do not predict medical outcomes.
 
 The new showcase is isolated from prior Flower Spectrum repositories and deployments. Source prototypes and the supplied PDF are preserved in the local task’s private working archive; public provenance records contain checksums without private filesystem paths.
 
@@ -112,6 +112,6 @@ Concept and design: Spencer Gray. Original images and artwork supplied by the pr
 
 - `src/strains.js` holds the five showcase flowers (`/strains`, and the landing page): terpene values transcribed from the lab reports, photo paths and crops. Reports themselves are never committed; they carry grower contact and license details.
 - `public/assets/strains/posts/` holds the five posts per strain, exported from `kitArt()` in `src/strains.js`. Re-export them if the social designs, values or photos change.
-- `src/print-labels.js` draws the QP (10.5 × 4.5 in) and 1 oz (7 × 3 in) wrap labels as four plates: ink, foil, spot gloss and emboss. `/labels` shows them live.
+- `src/print-labels.js` draws the QP (10.5 × 4.5 in) and 1 oz (7 × 3 in) wrap labels as four plates: ink, foil, spot gloss and emboss. The fingerprint and the spectrum strip are both raised spot gloss, so both appear on the gloss and emboss plates. `/labels` shows them live.
 - `public/assets/labels/` holds path-traced renderings made from those plates. They are renderings, not photographs of printed samples, and the page says so.
 - Get each grower's approval before publishing their strain.

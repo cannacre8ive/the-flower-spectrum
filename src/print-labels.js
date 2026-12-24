@@ -36,8 +36,9 @@ export function wrapLabelSVG(kind,flower,{plate='art',photo='',farm='Ideal Canna
  const size=Math.min(172,Math.floor(1130/(flower.name.length*.455)));
  a+=T(F,1072,flower.name,size,art?ink:foil?(dark?white:'#000'):gloss?(dark?'#000':white):grey(.55),serif,mid+' font-weight="500" letter-spacing="-2"');
  if(art)a+=T(F,1132,blendName(c)+'  ·  '+c.confidence,34,soft,sans,mid);
- // Spectrum strip, printed and glossed.
- let x=F-600;bandSegments(c).forEach(s=>{const w=1200*s.frac;a+=foil?'':`<rect x="${x}" y="1172" width="${w}" height="52" fill="${art?s.color:gloss?white:grey(.5)}"/>`;x+=w;});
+ // Spectrum strip: the whole fingerprint unrolled in ink, then one raised bar of spot gloss over all of it.
+ let x=F-600;if(art)bandSegments(c).forEach(s=>{const w=1200*s.frac;a+=`<rect x="${x.toFixed(2)}" y="1172" width="${w.toFixed(2)}" height="52" fill="${s.color}"/>`;x+=w;});
+ if(gloss||emb)a+=`<rect x="${x}" y="1172" width="1200" height="52" fill="${gloss?white:grey(.75)}"/>`;
  if(art)a+=T(F-600,1282,spectrumCode(c),30,soft,sans,'letter-spacing="2"')+T(F+600,1282,L.net,30,ink,sans,end+' letter-spacing="1"');
  // Right: the panel, in the lab's own numbers.
  if(art||foil)a+=`<rect x="${DX-62}" y="96" width="3" height="1158" fill="${art?rule:white}"/><rect x="${PH+56}" y="96" width="3" height="1158" fill="${art?rule:white}"/>`;

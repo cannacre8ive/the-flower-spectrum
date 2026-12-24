@@ -24,7 +24,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-strain]');
 
 /* ---------- Printed labels: the plates ---------- */
 let kind='qp',plate='art',strain=SHOWCASE[0];
-const NOTES={art:'Full-color ink, with your flower photo wrapping into the front panel. The right panel leaves room for your state’s required content.',foil:'Stamped metal on the hairlines. On the black stock the strain name is foil too.',gloss:'A thick clear varnish over the fingerprint, the strip and the photo. Everything else stays matte, so the shine lands where you want eyes to go.',emboss:'White stands tallest. Each wedge rises with its reading, so the loudest note is the one your thumb finds first.'};
+const NOTES={art:'Full-color ink, with your flower photo wrapping into the front panel. The right panel leaves room for your state’s required content.',foil:'Stamped metal on the hairlines. On the black stock the strain name is foil too.',gloss:'A thick, raised clear varnish over the fingerprint and the spectrum strip, with a flood of gloss on the photo. Everything else stays matte, so the shine lands where you want eyes to go.',emboss:'White stands tallest. Each wedge rises with its reading, so the loudest note is the one your thumb finds first. The strip stands up as one smooth bar.'};
 function renderPlates(){
  $('#plate-stage').innerHTML=wrapLabelSVG(kind,strain,{plate,photo:strain.photo});
  $('#plate-kind').innerHTML=Object.values(WRAPS).map(w=>`<button data-wrap="${w.id}" aria-pressed="${w.id===kind}">${w.title}</button>`).join('');

@@ -73,13 +73,19 @@ function classify(values){
   const totalTerp=TERPENES.reduce((s,t)=>s+(values[t.key]||0),0);
   return {ranked,confidence,gap,totalTerp};
 }
-function bandSegments(c){
+// The profiles that name a flower: up to three, each at 60% or more of the leader. Names and aroma lines only.
+function leadProfiles(c){
   if(!c)return[];const r=c.ranked.filter(x=>x.pct>0);if(!r.length)return[];
-  const lead=r[0].pct;const segs=r.filter(x=>x.pct>=lead*0.6).slice(0,3);
-  const total=segs.reduce((a,s)=>a+s.pct,0)||1;
-  return segs.map(s=>({key:s.key,color:s.color,label:s.label,short:s.short,frac:s.pct/total,pct:s.pct}));
+  return r.filter(x=>x.pct>=r[0].pct*0.6).slice(0,3);
 }
-function blendName(c){const segs=bandSegments(c);if(segs.length<=1)return caps(shortOf(segs[0]?.key||c.ranked[0].key));return segs.slice(0,2).map(s=>caps(shortOf(s.key))).join("-");}
+// The spectrum strip is the fingerprint unrolled: every profile that registers, in the same fixed order as the
+// wheel, each as wide as its share. It is never cut down to the leaders, so one loud note cannot turn it solid.
+function bandSegments(c){
+  if(!c)return[];const by=Object.fromEntries(c.ranked.map(p=>[p.key,p.pct]));
+  const segs=PROFILES.filter(p=>by[p.key]>0),total=segs.reduce((a,p)=>a+by[p.key],0)||1;
+  return segs.map(p=>({key:p.key,color:p.color,label:p.label,short:p.short,frac:by[p.key]/total,pct:by[p.key]}));
+}
+function blendName(c){const segs=leadProfiles(c);if(segs.length<=1)return caps(shortOf(segs[0]?.key||c.ranked[0].key));return segs.slice(0,2).map(s=>caps(shortOf(s.key))).join("-");}
 function caps(s){return s.charAt(0)+s.slice(1).toLowerCase();}
 
 
@@ -124,4 +130,4 @@ const STRAINS=[
     panel:[["δ-Limonene",0.91],["Linalool",0.50],["β-Myrcene",0.35],["β-Caryophyllene",0.28],["cis-β-Farnesene",0.19],["β-Pinene",0.14],["α-Farnesene",0.14],["Valencene",0.11],["Endo-Fenchyl Alcohol",0.10],["α-Terpineol",0.10],["α-Humulene",0.09],["Anisole",0.09],["α-Bisabolol",0.04],["trans-Nerolidol",0.04],["Terpinolene",0.03],["trans-Phytol",0.03],["Camphene",0.03]] },
 ];
 
-export { PROFILES, TERPENES, classify, bandSegments, blendName, STRAINS };
+export { PROFILES, TERPENES, classify, bandSegments, leadProfiles, blendName, STRAINS };

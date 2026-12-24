@@ -35,7 +35,7 @@ function photoHighlight(strain,c,o){
  const lead=c.ranked[0];
  return `<image href="${esc(o.photo)}" x="0" y="0" width="1080" height="640" preserveAspectRatio="${o.photoAlign} slice"/><defs><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e0c" stop-opacity=".7"/><stop offset=".3" stop-color="#0e0e0c" stop-opacity=".05"/><stop offset="1" stop-color="#0e0e0c" stop-opacity=".2"/></linearGradient></defs><rect width="1080" height="640" fill="url(#hl)"/>`
   +brandSVG(68,58,.86)+text(1012,80,o.farm,19,'#eee9dd',undefined,'text-anchor="end"')
-  +band(c,0,640,1080,26)+`<circle cx="862" cy="664" r="172" fill="#151713"/>`+fp(c,694,496,336)
+  +band(c,0,640,692,26)+`<circle cx="862" cy="664" r="172" fill="#151713"/>`+fp(c,694,496,336)
   +text(68,768,strain.name,fit(strain.name,86,590),'#eee9dd',SERIF)+text(70,816,blendName(c)+' / '+c.confidence,25,lead.color)
   +strain.panel.slice(0,3).map((t,i)=>text(68,882+i*38,t[0],23,'#c1bdaf')+text(400,882+i*38,t[1].toFixed(2)+'%',23)).join('')
   +text(1012,926,o.stat.value,64,'#eee9dd',SERIF,'text-anchor="end"')+text(1012,960,o.stat.label,18,'#a4ab97',undefined,'text-anchor="end"');
@@ -53,7 +53,7 @@ function photoSpotlight(strain,c,o){
  const lead=c.ranked[0],copy=o.profileCopy||{notes:'',drivers:''},[name,pair='']=lead.label.split(' / ');
  return `<defs><linearGradient id="sp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#151713"/><stop offset=".45" stop-color="#151713" stop-opacity=".35"/><stop offset="1" stop-color="#151713" stop-opacity=".05"/></linearGradient><linearGradient id="spt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e0c" stop-opacity=".7"/><stop offset=".2" stop-color="#0e0e0c" stop-opacity="0"/><stop offset=".8" stop-color="#0e0e0c" stop-opacity="0"/><stop offset="1" stop-color="#0e0e0c" stop-opacity=".9"/></linearGradient></defs><image href="${esc(o.photo)}" x="520" y="0" width="560" height="1080" preserveAspectRatio="${o.photoAlign} slice"/><rect x="519" width="561" height="1080" fill="url(#spt)"/><rect x="519" width="561" height="1080" fill="url(#sp)"/>`
   +brandSVG(68,58,.86)+text(1012,80,o.farm,19,'#eee9dd',undefined,'text-anchor="end"')
-  +text(68,232,'What '+strain.name+' smells like',23,'#c1bdaf')+`<rect x="68" y="262" width="430" height="13" fill="${lead.color}"/>`
+  +text(68,232,'What '+strain.name+' smells like',23,'#c1bdaf')+band(c,68,262,430,13)
   +text(64,412,name,132,'#eee9dd',SERIF)+text(70,468,pair,35,lead.color)
   +copy.notes.replace(/\.$/,'').split('. ').map((n,i)=>text(68,574+i*54,n,38,'#dedaca')).join('')
   +text(68,802,'Leading terpenes in this batch',19,'#a4ab97')+strain.panel.slice(0,3).map((t,i)=>text(68,842+i*36,t[0],24,'#dedaca')+text(330,842+i*36,t[1].toFixed(2)+'%',24)).join('');
@@ -89,7 +89,7 @@ export function socialSVG(format,strain,{farm='Ideal Cannabis',handle='@idealcan
 }else if(format==='profile'){
   const copy=profileCopy||{name:lead.label.split(' / ')[0],pair:lead.label.split(' / ')[1]||'',notes:''},name0=lead.label.split(' / ')[0];
   const r=c.ranked,why=profileWhy(strain,c),notes=(copy.notes||'').replace(/\.$/,'').split('. ').join(', ').toLowerCase();
-  a+=text(68,180,'Profile feature · '+strain.name,23,lead.color)+`<rect x="68" y="208" width="944" height="12" fill="${lead.color}"/>`;
+  a+=text(68,180,'Profile feature · '+strain.name,23,lead.color)+band(c,68,208,944,12);
   a+=text(68,330,copy.name||name0,118,'#eee9dd',serif)+text(72,388,[copy.pair,notes].filter(Boolean).join(' · '),30,lead.color)+fp(c,742,236,270);
   a+=text(68,472,'Why it lands here',22,'#a4ab97');
   why.forEach(([hd,body],i)=>{const y=518+i*108;a+=text(68,y,hd,30,'#eee9dd',serif)+lines(68,y+36,body,22,66,'#c1bdaf',1.36);});
@@ -101,7 +101,7 @@ export function socialSVG(format,strain,{farm='Ideal Cannabis',handle='@idealcan
   a+=text(540,1040,strain.name,74,'#eee9dd',serif,'text-anchor="middle"')+text(540,1090,blend,27,lead.color,undefined,'text-anchor="middle"')+band(c,68,1160,944,48);
  }else if(format==='spotlight'){
   const copy=profileCopy||{notes:'A distinct aromatic character.',drivers:'See the terpene library.'};
-  a+=text(68,182,'Aroma spotlight',21,lead.color)+`<rect x="68" y="221" width="944" height="13" fill="${lead.color}"/>`;
+  a+=text(68,182,'Aroma spotlight',21,lead.color)+band(c,68,221,944,13);
   a+=text(68,345,lead.label.split(' / ')[0],112,'#eee9dd',serif)+text(72,405,lead.label.split(' / ')[1],35,lead.color);
   a+=lines(68,509,copy.notes,42,36,'#dedaca',1.35)+text(68,686,'Associated terpenes',19,'#a4ab97')+lines(68,735,copy.drivers,29,46);
   a+=text(68,902,'Trust your nose.',60,'#eee9dd',serif)+text(68,950,'Meet the profiles behind the flower.',25,'#b4b7a6');
