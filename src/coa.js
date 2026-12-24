@@ -34,18 +34,18 @@ const ALIASES=[
  ['fenchol',['fenchol','fenchyl alcohol','endo-fenchyl alcohol','(-)-fenchol','endo-fenchol','(+)-fenchol','fenchyl-alcohol']],
  ['borneol',['borneol','(-)-borneol','(+)-borneol','l-borneol']],
  ['sabinene',['sabinene']],
- ['pcymene',['p-cymene','para-cymene','cymene','ρ-cymene','4-cymene','p cymene']],
+ ['pcymene',['p-cymene','para-cymene','cymene','ρ-cymene','4-cymene','p cymene','p-isopropyltoluene']],
  ['eucalyptol',['eucalyptol','1,8-cineole','cineole','1,8-cineol','eucalyptol (1,8-cineole)','1 8-cineole']],
  ['citronellol',['citronellol','β-citronellol']],
  ['nerol',['nerol']],
  ['isopulegol',['isopulegol']],
  ['pulegone',['pulegone','(r)-(+)-pulegone']],
- ['menthol',['menthol','l-menthol','(-)-menthol']],
+ ['menthol',['menthol','l-menthol','(-)-menthol','hexahydro thymol']],
  ['cedrene',['α-cedrene','alpha-cedrene','cedrene']],
  ['bergamotene',['α-bergamotene','alpha-bergamotene','bergamotene','trans-α-bergamotene','(e)-α-bergamotene']],
  ['gterpinene',['γ-terpinene','gamma-terpinene','g-terpinene','gamma terpinene']],
  ['sabinene_hydrate',['sabinene hydrate','cis-sabinene hydrate','trans-sabinene hydrate','sabinene-hydrate']],
- ['phytol',['phytol','trans-phytol']],
+ ['phytol',['phytol','trans-phytol','cis-phytol']],
  ['phellandrene',['α-phellandrene','alpha-phellandrene','phellandrene']],
  ['aterpinene',['α-terpinene','alpha-terpinene','alpha terpinene']],
  ['geranyl_acetate',['geranyl acetate','geranyl-acetate','geranylacetate']],
@@ -53,6 +53,34 @@ const ALIASES=[
 export const LOOKUP={};
 ALIASES.forEach(([key,list])=>list.forEach(a=>{LOOKUP[canon(a)]=key;}));
 LIBRARY.forEach(t=>{LOOKUP[canon(t.label)]=t.key;LOOKUP[canon(t.key)]=t.key;});
+// Some PDFs embed a font whose Greek letters copy out as other symbols ("ž -Pinene"). The report itself says
+// which is which: humulene is only ever α, myrcene only β, carene only δ. A symbol is translated only when those
+// rows agree. Otherwise it becomes � and the row is listed for review, because α- and β-pinene are different results.
+const HYPHEN='[-‐‑–]',SYMBOL='[\\p{L}\\p{Co}\\p{So}]';
+const ANCHORS={humulene:'α',bisabolol:'α',myrcene:'β',caryophyllene:'β',carene:'δ',limonene:'δ'};
+const GREEK_NAME=new RegExp(`(${SYMBOL})\\s*${HYPHEN}\\s*(?:3\\s*${HYPHEN}\\s*)?(humulene|bisabolol|myrcene|caryophyllene|carene|limonene|pinene|farnesene|terpinene|terpineol|phellandrene|ocimene|cedrene|bergamotene)`,'giu');
+const plainLetter=ch=>/[\p{ASCII}\p{Script=Greek}]/u.test(ch);
+function greekKey(text){
+ const seen=new Map();
+ for(const [,ch,stem] of String(text||'').matchAll(GREEK_NAME)){if(plainLetter(ch)||ch==='\uFFFD')continue;if(!seen.has(ch))seen.set(ch,new Set());seen.get(ch).add(stem.toLowerCase());}
+ const key=new Map();
+ for(const [ch,stems] of seen){const says=new Set([...stems].map(x=>ANCHORS[x]).filter(Boolean));key.set(ch,says.size===1?[...says][0]:'\uFFFD');}
+ // γ has no row of its own to prove it. With α, β and δ settled, the one symbol left on a terpinene or terpineol is γ.
+ const open=[...key].filter(([,g])=>g==='\uFFFD').map(([ch])=>ch),known=[...key.values()].filter(g=>g!=='\uFFFD').sort().join('');
+ if(known==='αβδ'&&open.length===1){const stems=seen.get(open[0]);if([...stems].every(x=>x==='terpinene'||x==='terpineol'))key.set(open[0],'γ');}
+ return key;
+}
+function applyGreek(text,key){
+ return key.size?String(text).replace(new RegExp(`(^|[^\\p{L}])(${[...key.keys()].join('|')})(?=\\s*(?:${HYPHEN}|$))`,'gmu'),(m,before,ch)=>before+key.get(ch)):text;
+}
+const UNREAD=new RegExp(`\uFFFD\\s*${HYPHEN}`,'u');
+const unreadIsomer=raw=>UNREAD.test(raw)&&!Object.keys(ANCHORS).some(stem=>canon(raw).endsWith(stem));
+// How far the lab's own total is above everything read from the report. Rounding is ignored.
+export function missingFromTotal({matched=[],unmapped=[],reportedTotal=null}){
+ if(!(reportedTotal>0))return 0;
+ const read=[...matched,...unmapped].reduce((a,m)=>a+m.value,0),gap=reportedTotal-read;
+ return gap>Math.max(.05,reportedTotal*.03)?+gap.toFixed(2):0;
+}
 const AMBIGUOUS={
  [canon('terpinene')]:'ambiguous: α-terpinene or γ-terpinene',
  [canon('pinene')]:'ambiguous: α-pinene or β-pinene',
@@ -114,12 +142,13 @@ export function parseCOA(text){
   const cn=canon(rawName);if(!cn)return;
   const kind=cannabinoidKind(cn);
   if(kind){if(kind==='total_thc')totalThc=value;else if(kind==='thc')thc=value;else if(kind==='thca')thca=value;else if(kind==='cbda')cbda=value;else if(kind==='cbd')cbd=value;else if(kind==='total_cannabinoids')totalCannabinoids=value;return;}
+  if(unreadIsomer(rawName)){unmapped.push({raw:rawName,value,reason:'the Greek letter did not come through, so the isomer is unknown'});return;}
   if(AMBIGUOUS[cn]){unmapped.push({raw:rawName,value,reason:AMBIGUOUS[cn]});return;}
   const key=LOOKUP[cn];
   if(!key){unmapped.push({raw:rawName,value,reason:'not a tracked terpene'});return;}
   if(value>0){const summed=values[key]!=null;values[key]=+((values[key]||0)+value).toFixed(4);matched.push({raw:rawName,key,label:LABELS[key],value,unit:unit||'%',summed,guess:!!guess});}
  };
- for(const raw of (text||'').split(/\r?\n/)){
+ for(const raw of applyGreek(text||'',greekKey(text)).split(/\r?\n/)){
   const line=raw.trim();if(!line||/^#/.test(line))continue;
   const admin=line.match(/^(sample(?:\s*id)?|lot|batch|harvest(?:\s*date)?|producer|cultivator|grower|farm|product|strain)\s*[:#\-]\s*(.+)$/i);
   if(admin){const k=admin[1].toLowerCase(),v=admin[2].trim();
@@ -178,6 +207,11 @@ function pdfHeader(cells,next){
  const pick=candidates.find(c=>c.unit==='%')||candidates.find(c=>c.unit==='mg/g')||candidates.find(c=>/result|conc|amount|mass/i.test(c.label));
  return pick?{valIdx:pick.i,unit:pick.unit||'%',unitsRow:!!units}:null;
 }
+// Side-by-side tables repeat an analyte name further along the same line; only those are split down the middle.
+function tableSides(items){
+ const known=c=>{const cn=canon(c.replace(/^[-–—•\s]+/,''));return !!(LOOKUP[cn]||AMBIGUOUS[cn]);};
+ return pdfItemsToLines(items).split(/\r?\n/).map(cellsOf).some(cells=>cells.slice(1).some(c=>NAME_HDR.test(c)||known(c)))?['left','right']:['full'];
+}
 export function pdfTerpeneRows(items,width){
  const read=sides=>{
   const out=[];
@@ -200,10 +234,26 @@ export function pdfTerpeneRows(items,width){
   });
   return out;
  };
- // Side-by-side tables repeat an analyte name further along the same line; only those are split down the middle.
- const known=c=>{const cn=canon(c.replace(/^[-–—•\s]+/,''));return !!(LOOKUP[cn]||AMBIGUOUS[cn]);};
- const sideBySide=pdfItemsToLines(items).split(/\r?\n/).map(cellsOf).some(cells=>cells.slice(1).some(c=>NAME_HDR.test(c)||known(c)));
- return read(sideBySide?['left','right']:['full']);
+ return read(tableSides(items));
+}
+// Analytes the lab measured that the Spectrum does not use (squalene, anisole). They are listed for the grower,
+// so nothing on the report disappears without a word.
+function pdfUnusedRows(items,width){
+ const out=[],per={'mg/g':10,ppm:10000};
+ tableSides(items).forEach(side=>{
+  const lines=(side==='full'?pdfItemsToLines(items):columnLines(items,width,side)).split(/\r?\n/).map(cellsOf);let header=null,rows=[],terpenes=0;
+  const close=()=>{if(terpenes>=2)out.push(...rows);header=null;rows=[];terpenes=0;};
+  lines.forEach((cells,n)=>{
+   const found=pdfHeader(cells,lines[n+1]);if(found){close();header=found;return;}
+   if(!header||(cells.length&&cells.every(c=>UNIT_ONLY.test(c))))return;
+   const value=cells.length>header.valIdx?numFrom(cells[header.valIdx]):null;if(value==null){close();return;}
+   const name=cells[0].replace(/^[-–—•\s]+/,'').trim(),cn=canon(name);
+   if(LOOKUP[cn]||AMBIGUOUS[cn]){terpenes++;return;}
+   if(value>0&&/[a-z]{3}/i.test(name)&&!/total/i.test(name)&&!cannabinoidKind(cn))rows.push(name+'\t'+(+(value/(per[header.unit]||1)).toFixed(4))+' %');
+  });
+  close();
+ });
+ return out;
 }
 function pdfCannabinoidRows(items,width){
  const lines=[];
@@ -229,12 +279,14 @@ function totalTerpeneLine(text){
  return m?'Total Terpenes\t'+m[1]+' %':'';
 }
 // pages: [{items,width}] in document order. Returns the reconstructed text and the page it came from.
-export function extractFromPages(pages){
+export function extractFromPages(source){
+ const key=greekKey(source.map(p=>pdfItemsToLines(p.items)).join('\n'));
+ const pages=key.size?source.map(p=>({...p,items:p.items.map(i=>({...i,str:applyGreek(i.str||'',key)}))})):source;
  const scored=pages.map((p,i)=>{const full=pdfItemsToLines(p.items),rows=pdfTerpeneRows(p.items,p.width);
   return {page:i+1,items:p.items,width:p.width,full,rows,score:rows.length*8+(/\bTerpenes?\b/i.test(full)?20:0)+(/Total Terpenes/i.test(full)?15:0)+(/mg\s*\/\s*g/i.test(full)?3:0)};});
  const best=scored.slice().sort((a,b)=>b.score-a.score)[0],all=scored.map(p=>p.full).join('\n\n');
  if(!best||best.rows.length<2)return {text:all,page:null,textLength:all.replace(/\s/g,'').length};
- const total=totalTerpeneLine(best.full);
+ const total=[...pdfUnusedRows(best.items,best.width),totalTerpeneLine(best.full)].filter(Boolean).join('\n');
  const text=[...adminLines(all),...pdfCannabinoidRows(scored[0].items,scored[0].width),...best.rows,...(total?[total]:[])].join('\n');
  return {text,page:best.page,textLength:all.replace(/\s/g,'').length};
 }

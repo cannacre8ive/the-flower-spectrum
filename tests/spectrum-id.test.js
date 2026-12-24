@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TERPENES,STRAINS,classify,blendName} from '../src/engine.js';
 import {TERPENES as LIBRARY} from '../src/education-data.js';
-import {parseCOA,pdfItemsToLines,extractFromPages,LOOKUP,canon} from '../src/coa.js';
+import {parseCOA,pdfItemsToLines,extractFromPages,missingFromTotal,LOOKUP,canon} from '../src/coa.js';
 import {LABELS,labelSVG,spectrumCode} from '../src/labels.js';
 import {socialSVG,PHOTO_FORMAT} from '../src/social-designs.js';
 const flowerOf=(values,name)=>{const c=classify(values),panel=Object.entries(values).sort((a,b)=>b[1]-a[1]);return {name,values,c,panel,totalTerp:panel.reduce((a,p)=>a+p[1],0)};};
@@ -40,6 +40,41 @@ test('PDF tables use the header to find the result column and convert mg/g',()=>
  assert.deepEqual(read([item('Terpenes',40,700),...row(670,'Analyte','LOQ','Mass','Mass'),...[['%',150],['mg/g',260],['%',370]].map(([u,x])=>item(u,x,655)),...row(640,'Limonene','0.02','8.7','0.87'),...row(620,'Linalool','0.02','4.4','0.44')]),{limonene:.87,linalool:.44});
  // A non-detect in the result column is not replaced by the reporting limit beside it.
  assert.deepEqual(read([item('Terpenes',40,700),...row(670,'Analyte','LOQ','Result (%)'),...row(650,'Limonene','0.02','0.87'),...row(630,'Linalool','0.02','0.44'),...row(610,'Myrcene','0.02','<LOQ')]),{limonene:.87,linalool:.44});
+});
+// A two-column panel laid out like a real ChemHistory page, with Greek letters written as the given symbols.
+const panelPage=([a,b,g,d],{total='2.42',split=false}={})=>{
+ const item=(str,x,y)=>({str,transform:[1,0,0,1,x,y],width:str.length*4}),items=[item('Terpenes',40,720)];
+ const name=(text,x,y)=>{const at=split?[...text].findIndex(c=>[a,b,g,d].includes(c)):-1;if(at<0)return [item(text,x,y)];
+  const x1=x+at*4;return [at&&item(text.slice(0,at),x,y),item(text[at],x1,y),item(text.slice(at+1),x1+4,y)].filter(Boolean);};
+ const row=(y,left,right)=>[[left,40],[right,320]].forEach(([[n,v],x])=>{const nd=v==='<LOQ';items.push(...name(n,x,y),item(v,x+120,y),item(nd?v:(v*10).toFixed(1),x+170,y),item('0.02',x+220,y));});
+ [40,320].forEach(x=>{['Analyte','Mass','Mass','LOQ'].forEach((h,i)=>items.push(item(h,x+(i?70+i*50:0),700)));['%','mg/g','%'].forEach((u,i)=>items.push(item(u,x+120+i*50,688)));});
+ [[[a+' -Humulene','0.07'],[d+' -Limonene','0.10']],[['(-) - '+b+' -Pinene','0.05'],[b+' -Caryophyllene','0.29']],[[a+' -Pinene','0.13'],[g+' -Terpinene','0.06']],[['Linalool','0.08'],['Squalene','0.16']],[[b+' -Myrcene','1.08'],['cis- '+b+' -Farnesene','0.29']],[[a+' -Terpineol','<LOQ'],[a+' -Farnesene','0.11']]].forEach(([l,r],i)=>row(670-i*18,l,r));
+ items.push(item(total+'%',40,520),item('Total Terpenes',40,505));return [{items,width:612}];
+};
+const PANEL={humulene:.07,limonene:.1,pinene_b:.05,caryophyllene:.29,pinene_a:.13,gterpinene:.06,linalool:.08,myrcene:1.08,farnesene_b:.29,farnesene_a:.11};
+test('Greek letters garbled by the PDF font are worked out from the report itself',()=>{
+ for(const split of [false,true])for(const letters of ['αβγδ','žſƀƁ','\uE061\uE062\uE067\uE064','ɑßɣẟ']){
+  const r=parseCOA(extractFromPages(panelPage([...letters],{split})).text);
+  assert.deepEqual(r.values,PANEL,letters);assert.equal(missingFromTotal(r),0);
+ }
+ assert.deepEqual(parseCOA('ž-Humulene 0.07 %\nſ-Myrcene 1.08 %\nž-Pinene 0.13 %\nſ-Pinene 0.05 %').values,{humulene:.07,myrcene:1.08,pinene_a:.13,pinene_b:.05});
+});
+test('a letter the report cannot prove is listed for review, never guessed',()=>{
+ // One symbol stands in for every Greek letter, so α and β cannot be told apart.
+ for(const letters of ['□□□□','����']){
+  const r=parseCOA(extractFromPages(panelPage([...letters])).text);
+  assert.deepEqual(r.values,{humulene:.07,limonene:.1,caryophyllene:.29,linalool:.08,myrcene:1.08},letters);
+  assert.deepEqual(r.unmapped.map(u=>u.value).sort(),[.05,.06,.11,.13,.16,.29]);assert.equal(missingFromTotal(r),0);
+ }
+ const r=parseCOA('ž-Pinene 0.13 %\nLinalool 0.20 %\nValencene 0.10 %');assert.equal(r.values.pinene_a,undefined);assert.equal(r.unmapped.length,1);
+});
+test('compounds the Spectrum does not use are listed, and a shortfall against the lab total is reported',()=>{
+ const r=parseCOA(extractFromPages(panelPage([...'αβγδ'])).text);assert.deepEqual(r.unmapped.map(u=>[u.raw,u.value]),[['Squalene',.16]]);
+ assert.equal(missingFromTotal(parseCOA(extractFromPages(panelPage([...'αβγδ'],{total:'3.10'})).text)),.68);
+ assert.equal(missingFromTotal(parseCOA('Linalool 0.44 %\nMyrcene 0.30 %')),0);
+ const item=(str,x,y)=>({str,transform:[1,0,0,1,x,y],width:str.length*5}),row=(y,...cells)=>cells.map((c,i)=>item(c,40+i*180,y));
+ const single=parseCOA(extractFromPages([{items:[item('Terpenes',40,700),...row(670,'Analyte','LOQ','Result (mg/g)'),...row(650,'Limonene','0.2','8.7'),...row(630,'Squalene','0.2','1.6'),...row(610,'Linalool','0.2','4.4')],width:612}]).text);
+ assert.deepEqual(single.values,{limonene:.87,linalool:.44});assert.deepEqual(single.unmapped.map(u=>[u.raw,u.value]),[['Squalene',.16]]);
 });
 test('the Spectrum ID code is ten digits with the leader at 9',()=>{
  for(const s of STRAINS){const c=classify(s.values),code=spectrumCode(c);assert.match(code,/^FS·\d{10}$/);assert.ok(code.includes('9'));}

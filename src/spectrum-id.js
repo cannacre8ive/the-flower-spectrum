@@ -2,7 +2,7 @@
 import {PROFILES,bandSegments,blendName} from './engine.js';
 import {fingerprint,strip,exportArtwork,escapeXML as esc} from './visuals.js';
 import {profileContent} from './content.js';
-import {parseCOA,extractFromPages,LABELS as TERPENE_LABELS} from './coa.js';
+import {parseCOA,extractFromPages,missingFromTotal,LABELS as TERPENE_LABELS} from './coa.js';
 import {FORMATS,PHOTO_FORMAT,PROFILE_FORMAT,socialSVG,saveSocial,saveFile,pngBlob} from './social-designs.js';
 import {LABELS,labelSVG,spectrumCode} from './labels.js';
 import {kitBuyerSheet,kitBuyerDocument} from './buyer-sheet.js';
@@ -58,7 +58,8 @@ function renderRows(){
  $('#fsid-count').textContent=`${rows.length} terpenes +`;
  $('#fsid-rows').innerHTML=rows.map(([key,value])=>{const raw=flower.matched.filter(m=>m.key===key),guess=raw.some(m=>m.guess);
   return `<tr><th scope="row">${esc(TERPENE_LABELS[key])}</th><td>${raw.map(m=>esc(m.raw)).join(' + ')||'—'}${raw.length>1?' <em>added together</em>':''}${guess?' <em>check this value</em>':''}</td><td><input type="number" inputmode="decimal" min="0" max="20" step="0.01" value="${value}" data-value="${key}" aria-label="${esc(TERPENE_LABELS[key])} percent by mass"></td></tr>`;}).join('');
- $('#fsid-unmapped').innerHTML=flower.unmapped.length?`<p class="fsid-help"><strong>Shown on the report, not used:</strong> ${flower.unmapped.map(u=>`${esc(u.raw)} ${u.value}% (${esc(u.reason)})`).join('; ')}.</p>`:'';
+ const gap=missingFromTotal(flower),warning=gap?`<p class="fsid-help fsid-gap" role="note"><strong>${gap.toFixed(2)}% is unaccounted for.</strong> Your lab lists ${flower.reportedTotal.toFixed(2)}% total terpenes, more than the values we read. Compare this list with your report. If a terpene is missing, start over and paste the table instead.</p>`:'';
+ $('#fsid-unmapped').innerHTML=warning+(flower.unmapped.length?`<p class="fsid-help"><strong>Shown on the report, not used:</strong> ${flower.unmapped.map(u=>`${esc(u.raw)} ${u.value}% (${esc(u.reason)})`).join('; ')}.</p>`:'');
 }
 const farm=()=>$('#fsid-farm').value.trim()||'Your farm',handle=()=>$('#fsid-handle').value.trim()||'@yourfarm';
 let sampleMeta=null;
